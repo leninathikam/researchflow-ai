@@ -1,0 +1,41 @@
+Docker Desktop has to be running first. After that, start only the services you already built. Do not use `--build` every time.
+
+**1. Start Docker Desktop** (once per reboot)
+
+Open `E:\Docker\Docker Desktop.exe` and wait until it says it is running. If Compose prints `failed to connect to the docker API`, the engine is not up yet.
+
+**2. Start the project**
+
+```powershell
+cd E:\projects\production-agentic-rag-course
+# Local folder name. Product name is researchflow-ai.
+docker compose up -d api postgres opensearch opensearch-dashboards redis ollama
+```
+
+Wait until `docker compose ps` shows those containers as `healthy`. The first boot after a reboot can take a couple of minutes while OpenSearch and the API load.
+
+**3. Open the app**
+
+| What | URL |
+|---|---|
+| API docs | http://localhost:8000/docs |
+| Health | http://localhost:8000/api/v1/health |
+| OpenSearch Dashboards | http://localhost:5601 |
+
+**4. Stop it**
+
+```powershell
+docker compose down
+```
+
+That stops containers and keeps images, the database, and the search index on E:. Next start is the same `up -d` command, usually under a minute.
+
+Use `docker compose up --build -d ...` only after you change a Dockerfile or Python dependencies. Leave Airflow out unless you want the daily arXiv fetch job; that image is the slow one.
+
+The Ollama model is a one-time pull:
+
+```powershell
+docker exec rag-ollama ollama pull llama3.2:1b
+```
+
+You only need to run that again if you delete the `ollama_data` volume.
